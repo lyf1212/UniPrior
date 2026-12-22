@@ -11,7 +11,7 @@ parser = argparse.ArgumentParser(description='Zero Shot Day Night Domain Adaptat
 
 parser.add_argument('--checkpoint', type=str, default='/mnt/netdisk/liyf/DAI-Net/DG/classification/checkpoints/0919_LOWAUG_0.3darken_wodinoadain_lrIIMdiv10_1e-4/model_best.pt',
 					help='location for checkpoint')
-parser.add_argument('--batch_size', default=32, type=int, help='batch size')                    
+parser.add_argument('--batch_size', default=128, type=int, help='batch size')                    
 parser.add_argument('--gpu_id', default='0', type=str)
 
 # For model and training.
