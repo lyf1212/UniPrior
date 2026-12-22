@@ -151,7 +151,11 @@ class ResNet_IIMDG(nn.Module):
         '''
             Initialization setting starts.
         '''
+        # Preserve the pretrained illumination-invariant prior.
+        prior_modules = set(self.IIM.modules())
         for m in self.modules():
+            if m in prior_modules:
+                continue
             if isinstance(m, nn.Conv2d):
                 nn.init.kaiming_normal_(m.weight, mode='fan_out', nonlinearity='relu')
             elif isinstance(m, (nn.BatchNorm2d, nn.GroupNorm)):
