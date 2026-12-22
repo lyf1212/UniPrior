@@ -91,7 +91,7 @@ def train(model, train_loader, optimizer, scheduler, epoch, log, darkening_model
 		
 		loss_ce_night = criterion(outputs, labels)
 		# print(outputs, labels)
-		loss = loss_ce_day + loss_ce_night + loss_iim + loss_mask_contrast + loss_decode
+		loss = loss_ce_day + loss_ce_night + loss_iim + loss_mask_contrast + loss_decode + loss_dino
 		# print(torch.norm(torch.autograd.grad(loss_ce_night, model.conv1.weight, retain_graph=True)[0]))  # 6.10.
 		# print(torch.norm(torch.autograd.grad(loss_mutual, model.conv1.weight, retain_graph=True)[0]))  # 0.11.
 		# print(torch.norm(torch.autograd.grad(loss_mask_contrast, model.conv1.weight, retain_graph=True)[0]))  # 0.03.
