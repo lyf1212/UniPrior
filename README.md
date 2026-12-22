@@ -57,10 +57,13 @@ The result is tested to be `Nighttime accuracy: 74.60%` in RTX 4090 GPU within a
 
 
 ### 🏃 Train
+Following [SimMin-max](https://github.com/Red-Fairy/ZeroShotDayNightDA), we adopt four random seeds and average them for final metrics.
+For more details about the hyper-parameters, please refer to the supp.
+
 ```
 cd UniPrior/classification
 
-bash train.sh
+bash train.sh 
 ```
 
 
