@@ -23,7 +23,7 @@ class MaskContrast_Inter(nn.Module):
     def patchify(self, x):
         _,c,h,w = x.shape
         x = x.reshape(-1, c, h//self.patch_size, self.patch_size, w//self.patch_size, self.patch_size)
-        x = x.permute(0,1,2,4,3,5).reshape(-1,c,self.patch_size,self.patch_size).contiguous()  # b*grid^2,c,patch,patch.
+        x = x.permute(0,2,4,1,3,5).reshape(-1,c,self.patch_size,self.patch_size).contiguous()  # b*grid^2,c,patch,patch.
         return x
         
 
