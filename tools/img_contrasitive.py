@@ -17,13 +17,6 @@ class MaskContrast_Inter(nn.Module):
         from .contrasitive import ContrastiveMLPConv
         self.proj_head = ContrastiveMLPConv(in_channel=input_dim, out_channel=output_dim, bottle_channel=hidden_dim)
         
-        # self.proj_head = nn.Sequential(
-        #     nn.Conv2d(input_dim, hidden_dim, kernel_size=3, padding=1, stride=1),
-        #     nn.SiLU(),
-        #     nn.Conv2d(hidden_dim, hidden_dim, kernel_size=3, padding=1, stride=1),
-        #     nn.SiLU(),
-        #     nn.AdaptiveAvgPool2d(1),
-        # )
         self.T = T
         self.patch_size = patch_size
 
@@ -49,8 +42,6 @@ class MaskContrast_Inter(nn.Module):
         # print('x', x)
         x_emb = self.proj_head(x).flatten(1)
         x_aug_emb = self.proj_head(x_aug).flatten(1)
-        # print('x_emb', x_emb)
-        # print('x_emb.shape', x_emb.shape)
         x_anchor = x_emb[mask!=0]  # pos_tokens, hidden_dim, remains mask==1 patches.
         x_pos = x_aug_emb[mask!=0]  # pos_tokens, hidden_dim, remains mask==1 patches.
         x_neg = x_emb[mask==0]  # neg_tokens, hidden_dim, remains mask==0 patches.
@@ -65,7 +56,6 @@ class MaskContrast_Inter(nn.Module):
 
         logits = torch.cat([l_pos, l_neg], dim=1) / self.T  # pos_tk, 1+neg_tk, contract 1st column, pull the negs away.
         softmax_logits = F.softmax(logits, dim=-1)
-        # print('softmax_logits', softmax_logits)
         
         # only one positive: when temperature==1, InfoNCE loss is equal to Cross-Entropy loss.
         loss = - torch.log(softmax_logits[:, 0]).mean()
@@ -117,9 +107,9 @@ def generate_cluster_mask(dino_model, x: torch.Tensor, grid_size: int, cos_sim_t
     # print(center_wh.device, offset.device)
 
     sample_points = center_wh[:,None,:] + offset
-    sample_token_ids = sample_points[:,:,0] + sample_points[:,:,1] * grid_size  # Causion: which is width/height?.
     # Causion: avoid array out of index.
-    sample_token_ids = torch.clamp(sample_token_ids, 0, grid_size*grid_size-1)
+    sample_points = sample_points.clamp(min=0, max=grid_size-1)
+    sample_token_ids = (sample_points[..., 0] + sample_points[..., 1] * grid_size)
 
     batch_indices = torch.arange(bsz).unsqueeze(-1).expand(-1, sample_point_n)
     mask_cluster = mask[batch_indices, sample_token_ids]
